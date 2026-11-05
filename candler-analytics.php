@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Candler Analytics
  * Description: Connects the store to Candler. Adds the tracking script, describes product, cart and checkout pages to the tracker, and sends add to cart, remove from cart and confirmed purchases from the server so revenue can't be faked and still counts when a browser blocks scripts.
- * Version:     1.1.0
+ * Version:     1.1.1
  * Author:      Candler Analytics
  * Author URI:  https://candleranalytics.com/
  * License:     GPL-2.0-or-later
@@ -35,11 +35,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Candler_Analytics {
 
-	const VERSION      = '1.1.0';
+	const VERSION      = '1.1.1';
 	const OPTION       = 'candler_analytics';
 	const ACTION_HOOK  = 'candler_analytics_send_purchase';
 	const AS_GROUP     = 'candler-analytics';
 	const DEFAULT_URL  = 'https://app.candleranalytics.com';
+	// Tagged so signups from the plugin can be told apart in the server's access logs.
+	const SIGNUP_URL   = 'https://app.candleranalytics.com/signup?ref=wordpress-plugin';
 	// Order meta. Its own keys, so it can run next to another analytics plugin.
 	const META_VID     = '_candler_visitor_id';
 	const META_SID     = '_candler_session_id';
@@ -195,6 +197,12 @@ class Candler_Analytics {
 		?>
 		<div class="wrap">
 			<h1>Candler</h1>
+			<?php if ( '' === $s['site_id'] && self::DEFAULT_URL === $s['api_url'] ) : ?>
+				<div class="notice notice-info inline">
+					<p><strong><?php esc_html_e( 'No Candler account yet?', 'candler-analytics' ); ?></strong> <?php esc_html_e( "There's a free plan. Sign up, add this store as a website, then come back here with the tracking ID and server key.", 'candler-analytics' ); ?></p>
+					<p><a class="button button-primary" href="<?php echo esc_url( self::SIGNUP_URL ); ?>" target="_blank" rel="noopener"><?php esc_html_e( 'Start free', 'candler-analytics' ); ?></a></p>
+				</div>
+			<?php endif; ?>
 			<p><?php esc_html_e( 'Copy the tracking ID and server key from your Candler dashboard: Settings, Installation.', 'candler-analytics' ); ?></p>
 			<form method="post" action="options.php">
 				<?php settings_fields( 'candler_analytics' ); ?>

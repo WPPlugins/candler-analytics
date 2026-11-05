@@ -5,7 +5,7 @@ Requires at least: 6.3
 Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 7.0
-Stable tag: 1.1.0
+Stable tag: 1.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -103,6 +103,9 @@ Its settings are removed, and any purchase sends still waiting are cancelled. Th
 
 == Changelog ==
 
+= 1.1.1 =
+* The settings page links to Candler's free signup until a tracking ID is saved.
+
 = 1.1.0 =
 * Scripts are printed with WordPress's script functions instead of hand-written tags.
 * Settings page text can be translated.
@@ -113,6 +116,9 @@ Its settings are removed, and any purchase sends still waiting are cancelled. Th
 * First release as Candler Analytics.
 
 == Upgrade Notice ==
+
+= 1.1.1 =
+Adds a signup link to the settings page. No settings change.
 
 = 1.1.0 =
 Ready for the WordPress.org plugin directory. No settings change.
