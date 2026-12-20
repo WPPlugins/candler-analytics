@@ -1,8 +1,8 @@
 <?php
 /**
- * Plugin Name: Candler Analytics
- * Description: Connects the store to Candler. Adds the tracking script, describes product, cart and checkout pages to the tracker, and sends add to cart, remove from cart and confirmed purchases from the server so revenue can't be faked and still counts when a browser blocks scripts.
- * Version:     1.1.1
+ * Plugin Name: Candler Analytics – Session Replay for WooCommerce
+ * Description: Connect WordPress to Candler for session replay and heatmaps. WooCommerce stores can also send cart changes and paid orders from the server.
+ * Version:     1.1.2
  * Author:      Candler Analytics
  * Author URI:  https://candleranalytics.com/
  * License:     GPL-2.0-or-later
@@ -11,6 +11,7 @@
  * Requires at least: 6.3
  * Requires PHP: 7.4
  * WC requires at least: 7.0
+ * WC tested up to: 11.4
  *
  * @package Candler_Analytics
  */
@@ -35,7 +36,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 class Candler_Analytics {
 
-	const VERSION      = '1.1.1';
+	const VERSION      = '1.1.2';
 	const OPTION       = 'candler_analytics';
 	const ACTION_HOOK  = 'candler_analytics_send_purchase';
 	const AS_GROUP     = 'candler-analytics';
@@ -204,6 +205,7 @@ class Candler_Analytics {
 				</div>
 			<?php endif; ?>
 			<p><?php esc_html_e( 'Copy the tracking ID and server key from your Candler dashboard: Settings, Installation.', 'candler-analytics' ); ?></p>
+			<p><a href="https://candleranalytics.com/videos/install-wordpress-plugin/" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Watch the setup video', 'candler-analytics' ); ?></a> · <a href="https://candleranalytics.com/woocommerce/#setup" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Read the setup steps', 'candler-analytics' ); ?></a></p>
 			<form method="post" action="options.php">
 				<?php settings_fields( 'candler_analytics' ); ?>
 				<table class="form-table" role="presentation">
@@ -229,15 +231,22 @@ class Candler_Analytics {
 						<td>
 							<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[exclude_admins]" value="1" <?php checked( $s['exclude_admins'] ); ?>> <?php esc_html_e( "Don't track logged-in shop managers and admins", 'candler-analytics' ); ?></label><br>
 							<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[require_consent]" value="1" <?php checked( $s['require_consent'] ); ?>> <?php echo wp_kses( __( 'Wait for cookie consent before tracking (your banner must call <code>candler.consent(true)</code>; the WP Consent API is supported automatically)', 'candler-analytics' ), array( 'code' => array() ) ); ?></label><br>
-							<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[anonymous_orders]" value="1" <?php checked( $s['anonymous_orders'] ); ?>> <?php esc_html_e( "Count orders from shoppers who weren't tracked (sent without any visitor link, so revenue totals match WooCommerce)", 'candler-analytics' ); ?></label>
+							<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[anonymous_orders]" value="1" <?php checked( $s['anonymous_orders'] ); ?>> <?php esc_html_e( 'Count paid orders without a tracked visit. These orders are sent without a visitor link.', 'candler-analytics' ); ?></label>
 						</td>
 					</tr>
 				</table>
 				<?php submit_button(); ?>
 			</form>
-			<h2><?php esc_html_e( 'Connection', 'candler-analytics' ); ?></h2>
-			<p><button type="button" class="button" id="candler-test"><?php esc_html_e( 'Test connection', 'candler-analytics' ); ?></button> <span id="candler-test-result"></span></p>
+			<h2><?php esc_html_e( 'Check your setup', 'candler-analytics' ); ?></h2>
+			<p><?php esc_html_e( 'Save your settings first. This test checks the tracking ID and server key. Verify a visit separately.', 'candler-analytics' ); ?></p>
+			<p><button type="button" class="button" id="candler-test"><?php esc_html_e( 'Test connection', 'candler-analytics' ); ?></button> <span id="candler-test-result" role="status"></span></p>
 			<p class="description"><?php echo wp_kses( __( 'After saving, clear your page cache (a caching plugin first, then any host or CDN cache) so the tracking script appears on cached pages. If a performance plugin delays or combines scripts, exclude <code>tracker.js</code>.', 'candler-analytics' ), array( 'code' => array() ) ); ?></p>
+			<ol>
+				<li><?php esc_html_e( 'Open your site in a logged-out window. Allow tracking if prompted and interact with a page. Check Live in Candler, then look for the visit in Recordings after you leave.', 'candler-analytics' ); ?></li>
+				<?php if ( class_exists( 'WooCommerce' ) ) : ?>
+					<li><?php esc_html_e( 'On a test store, add a product to the cart and complete a test payment. Check Sales for one paid order. A payment can count without a matching recording.', 'candler-analytics' ); ?></li>
+				<?php endif; ?>
+			</ol>
 		</div>
 		<?php
 	}
